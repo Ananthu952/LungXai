@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LungXAI - Feedback</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+tailwind.config = {
+theme:{
+extend:{
+colors:{
+lungCyan:'#06b6d4',
+lungSky:'#0ea5e9'
+}
+}
+}
+}
+</script>
+
+</head>
+
+<body class="bg-gray-50 font-sans text-gray-700">
+
+<!-- NAVBAR -->
+
+<header class="h-16 bg-white border-b flex items-center justify-between px-8">
+
+<div class="flex items-center gap-2 text-lungCyan">
+<i class="fa-solid fa-lungs text-2xl"></i>
+<span class="text-xl font-bold text-gray-800">LungXAI</span>
+</div>
+
+<div class="flex items-center gap-3">
+
+<span class="text-sm text-gray-600">
+Admin
+</span>
+
+<img
+src="https://ui-avatars.com/api/?name=Admin&background=06b6d4&color=fff"
+class="h-9 w-9 rounded-full">
+
+</div>
+
+</header>
+
+
+<!-- PAGE CONTENT -->
+
+<main class="p-8">
+
+<h2 class="text-2xl font-bold text-gray-800 mb-6">
+Doctor Feedback & Complaints
+</h2>
+
+
+<div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+
+<table class="w-full text-left">
+
+<thead class="bg-gray-50 text-gray-500 text-sm">
+
+<tr>
+
+<th class="px-6 py-4">Doctor Name</th>
+<th class="px-6 py-4">Email</th>
+<th class="px-6 py-4">Message</th>
+<th class="px-6 py-4">Date</th>
+<th class="px-6 py-4">Status</th>
+
+</tr>
+
+</thead>
+
+<tbody id="feedback-table" class="divide-y">
+
+</tbody>
+
+</table>
+
+</div>
+
+</main>
+
+
+<script>
+
+async function loadFeedback(){
+
+const res = await fetch("/api/feedback")
+
+const data = await res.json()
+
+const table = document.getElementById("feedback-table")
+
+table.innerHTML = ""
+
+if(data.feedback.length === 0){
+
+table.innerHTML = `
+<tr>
+<td colspan="5" class="text-center py-8 text-gray-400">
+No feedback submitted
+</td>
+</tr>
+`
+
+return
+
+}
+
+data.feedback.forEach(f => {
+
+let badge = "bg-yellow-100 text-yellow-700"
+
+if(f.status == "resolved"){
+badge = "bg-green-100 text-green-700"
+}
+
+table.innerHTML += `
+
+<tr>
+
+<td class="px-6 py-4 font-medium">
+${f.doctor_name}
+</td>
+
+<td class="px-6 py-4 text-gray-500">
+${f.email}
+</td>
+
+<td class="px-6 py-4">
+${f.message}
+</td>
+
+<td class="px-6 py-4 text-gray-500">
+${f.date}
+</td>
+
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs ${badge}">
+${f.status}
+</span>
+</td>
+
+</tr>
+
+`
+
+})
+
+}
+
+window.onload = loadFeedback
+
+</script>
+
+</body>
+</html>

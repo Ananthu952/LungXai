@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard - LungXAI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'jakarta': ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        'lungxai': {
+                            'cyan': '#06b6d4',
+                            'blue': '#0ea5e9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+  <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+        }
+        .confidence-bar {
+            animation: fillBar 1.5s ease-out forwards;
+        }
+        @keyframes fillBar {
+            from { width: 0%; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(6, 182, 212, 0.5); }
+        }
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-jakarta bg-gradient-to-br from-white via-slate-50 to-slate-100">
+  <div class="h-full flex flex-col overflow-auto">
+   <!-- Top Navigation Bar -->
+   <nav class="bg-gradient-to-r from-slate-900 to-slate-800 shadow-xl sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 bg-gradient-to-br from-lungxai-cyan to-lungxai-blue rounded-xl flex items-center justify-center shadow-lg pulse-glow">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+        </svg>
+       </div><span class="text-xl font-bold text-white tracking-tight">Lung<span class="text-lungxai-cyan">X</span>AI Doctor Panel</span>
+      </div><!-- Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3"><button class="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg transition-all duration-300 border border-white/20 hover:border-white/40">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg><span class="hidden sm:inline">Search</span> </button> <button class="flex items-center gap-2 px-3 sm:px-4 py-2 bg-lungxai-cyan/20 hover:bg-lungxai-cyan/30 text-lungxai-cyan text-sm font-medium rounded-lg transition-all duration-300 border border-lungxai-cyan/40 hover:border-lungxai-cyan/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg><span class="hidden sm:inline">Report</span> </button> <button class="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white/10 hover:bg-red-500/20 text-white text-sm font-medium rounded-lg transition-all duration-300 border border-white/20 hover:border-red-500/40">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+        </svg><span class="hidden sm:inline">Logout</span> </button>
+      </div>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-7xl mx-auto">
+     <!-- Welcome Header -->
+     <div class="mb-10 fade-in">
+      <h1 id="welcome-title" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Welcome, Doctor</h1>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+       <div class="w-24 h-1.5 bg-gradient-to-r from-lungxai-cyan to-lungxai-blue rounded-full"></div>
+       <p id="subtitle-text" class="text-slate-600 text-lg">AI-Powered Lung Disease Analysis Dashboard</p>
+      </div>
+      <p id="current-date" class="text-slate-500 text-sm mt-3"></p>
+     </div><!-- Statistics Cards -->
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <!-- Card 1: Total Patients -->
+      <div class="glass-card rounded-2xl p-6 shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 fade-in border-l-4 border-lungxai-cyan" style="animation-delay: 0.1s">
+       <div class="flex items-start justify-between mb-4">
+        <div class="w-12 h-12 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-xl flex items-center justify-center">
+         <svg class="w-6 h-6 text-lungxai-cyan" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 8.646 4 4 0 010-8.646zM9 9H3v10a3 3 0 003 3h12a3 3 0 003-3v-10h-6"></path>
+         </svg>
+        </div>
+       </div>
+       <div id="stat-1-number" class="text-4xl font-bold text-slate-800 mb-1">
+        248
+       </div>
+       <p id="stat-1-label" class="text-slate-600 text-sm">Total Patients</p>
+      </div><!-- Card 2: Total Reports -->
+      <div class="glass-card rounded-2xl p-6 shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 fade-in border-l-4 border-lungxai-blue" style="animation-delay: 0.2s">
+       <div class="flex items-start justify-between mb-4">
+        <div class="w-12 h-12 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-xl flex items-center justify-center">
+         <svg class="w-6 h-6 text-lungxai-blue" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+         </svg>
+        </div>
+       </div>
+       <div id="stat-2-number" class="text-4xl font-bold text-slate-800 mb-1">
+        1,542
+       </div>
+       <p id="stat-2-label" class="text-slate-600 text-sm">Total Reports Generated</p>
+      </div><!-- Card 3: Today's Reports -->
+      <div class="glass-card rounded-2xl p-6 shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 fade-in border-l-4 border-green-400" style="animation-delay: 0.3s">
+       <div class="flex items-start justify-between mb-4">
+        <div class="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-100 rounded-xl flex items-center justify-center">
+         <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+         </svg>
+        </div>
+       </div>
+       <div id="stat-3-number" class="text-4xl font-bold text-slate-800 mb-1">
+        18
+       </div>
+       <p id="stat-3-label" class="text-slate-600 text-sm">Today's Reports</p>
+      </div><!-- Card 4: Critical Cases -->
+      <div class="glass-card rounded-2xl p-6 shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 fade-in border-l-4 border-red-400" style="animation-delay: 0.4s">
+       <div class="flex items-start justify-between mb-4">
+        <div class="w-12 h-12 bg-gradient-to-br from-red-100 to-orange-100 rounded-xl flex items-center justify-center">
+         <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v2m0 4v2M6.343 3.665c-.859 1.682-1.343 3.542-1.343 5.535 0 6.627 5.373 12 12 12s12-5.373 12-12c0-1.993-.484-3.853-1.343-5.535"></path>
+         </svg>
+        </div>
+       </div>
+       <div id="stat-4-number" class="text-4xl font-bold text-slate-800 mb-1">
+        12
+       </div>
+       <p id="stat-4-label" class="text-slate-600 text-sm">Critical Cases</p>
+      </div>
+     </div><!-- Recent Activity Section -->
+     <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl mb-8 fade-in" style="animation-delay: 0.5s">
+      <div class="flex items-center gap-3 mb-6">
+       <div class="w-12 h-12 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-lungxai-cyan" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+       </div>
+       <div class="flex flex-col sm:flex-row gap-4 mb-6">
+
+<input
+id="searchInput"
+type="text"
+placeholder="Search patient name or phone"
+class="border rounded-lg px-4 py-2 w-full"
+oninput="autoSearch()"
+/>
+
+<select id="diseaseFilter"
+class="border rounded-lg px-4 py-2"
+onchange="autoSearch()">
+<option value="">All Diseases</option>
+<option value="Normal">Normal</option>
+<option value="Bacterial Pneumonia">Bacterial Pneumonia</option>
+<option value="Viral Pneumonia">Viral Pneumonia</option>
+<option value="COVID-19">COVID-19</option>
+
+</select>
+
+</div>
+
+      </div>
+      <div class="overflow-x-auto">
+       <table class="w-full">
+        <thead>
+         <tr class="border-b-2 border-slate-100">
+          <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Patient</th>
+          <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Phone</th>
+          <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Condition</th>
+          <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Confidence</th>
+          <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
+          <th class="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Action</th>
+         </tr>
+        </thead>
+        <tbody id="recent-reports-tbody">
+       
+        </tbody>
+       </table>
+       <div class="flex justify-center mt-6 gap-4">
+
+<button onclick="prevPage()" class="px-4 py-2 border rounded">
+Previous
+</button>
+
+<button onclick="nextPage()" class="px-4 py-2 border rounded">
+Next
+</button>
+
+</div>
+      </div>
+      <div class="mt-6 text-center"><button class="px-6 py-2 text-sm font-medium text-lungxai-cyan hover:text-lungxai-blue transition-colors">View All Reports →</button>
+      </div>
+     </div><!-- Quick Actions Section -->
+     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 fade-in" style="animation-delay: 0.6s">
+      <!-- Card 1: Analyze X-Ray --> <button class="glass-card rounded-2xl p-8 shadow-lg hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group cursor-pointer text-left">
+       <div class="w-14 h-14 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+        <svg class="w-7 h-7 text-lungxai-cyan" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+        </svg>
+       </div><h3 class="text-lg font-bold text-slate-800 mb-2">Analyze New X-Ray</h3><p class="text-slate-600 text-sm mb-4">Upload and analyze a new patient X-ray image</p>
+       <div class="flex items-center gap-2 text-lungxai-cyan font-semibold text-sm group-hover:gap-3 transition-all">
+        Start Analysis 
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+       </div></button><!-- Card 2: Search Patient --> <button class="glass-card rounded-2xl p-8 shadow-lg hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group cursor-pointer text-left">
+       <div class="w-14 h-14 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+        <svg class="w-7 h-7 text-lungxai-cyan" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+       </div><h3 class="text-lg font-bold text-slate-800 mb-2">Search Patient History</h3><p class="text-slate-600 text-sm mb-4">Find patient records by name or phone number</p>
+       <div class="flex items-center gap-2 text-lungxai-cyan font-semibold text-sm group-hover:gap-3 transition-all">
+        Search Now 
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+       </div></button><!-- Card 3: View All Reports --> <button class="glass-card rounded-2xl p-8 shadow-lg hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group cursor-pointer text-left">
+       <div class="w-14 h-14 bg-gradient-to-br from-cyan-100 to-blue-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+        <svg class="w-7 h-7 text-lungxai-cyan" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+       </div><h3 class="text-lg font-bold text-slate-800 mb-2">View All Reports</h3><p class="text-slate-600 text-sm mb-4">Browse complete analysis reports and history</p>
+       <div class="flex items-center gap-2 text-lungxai-cyan font-semibold text-sm group-hover:gap-3 transition-all">
+        View Reports 
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+       </div></button>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-slate-900 text-slate-400 py-4 text-center text-sm">
+    <p>© 2024 LungXAI Medical Imaging System. All rights reserved.</p>
+   </footer>
+  </div>
+  <script>
+        // Default configuration
+        const defaultConfig = {
+            welcome_title: 'Welcome, Doctor',
+            subtitle_text: 'AI-Powered Lung Disease Analysis Dashboard',
+            stat1_label: 'Total Patients',
+            stat2_label: 'Total Reports Generated',
+            stat3_label: 'Today\'s Reports',
+            stat4_label: 'Critical Cases',
+            background_color: '#f8fafc',
+            surface_color: '#ffffff',
+            text_color: '#1e293b',
+            primary_color: '#06b6d4',
+            secondary_color: '#0ea5e9',
+            font_family: 'Plus Jakarta Sans',
+            font_size: 16
+        };
+
+        // Initialize Element SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange: async (config) => {
+                    const title = config.welcome_title || defaultConfig.welcome_title;
+                    const subtitle = config.subtitle_text || defaultConfig.subtitle_text;
+                    const stat1 = config.stat1_label || defaultConfig.stat1_label;
+                    const stat2 = config.stat2_label || defaultConfig.stat2_label;
+                    const stat3 = config.stat3_label || defaultConfig.stat3_label;
+                    const stat4 = config.stat4_label || defaultConfig.stat4_label;
+                    const bgColor = config.background_color || defaultConfig.background_color;
+                    const surfaceColor = config.surface_color || defaultConfig.surface_color;
+                    const textColor = config.text_color || defaultConfig.text_color;
+                    const primaryColor = config.primary_color || defaultConfig.primary_color;
+                    const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+                    const fontFamily = config.font_family || defaultConfig.font_family;
+                    const fontSize = config.font_size || defaultConfig.font_size;
+
+                    document.getElementById('welcome-title').textContent = title;
+                    document.getElementById('subtitle-text').textContent = subtitle;
+                    document.getElementById('stat-1-label').textContent = stat1;
+                    document.getElementById('stat-2-label').textContent = stat2;
+                    document.getElementById('stat-3-label').textContent = stat3;
+                    document.getElementById('stat-4-label').textContent = stat4;
+
+                    document.body.style.fontFamily = `${fontFamily}, Plus Jakarta Sans, sans-serif`;
+                    document.body.style.fontSize = `${fontSize}px`;
+                },
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => window.elementSdk.setConfig({ background_color: value })
+                        },
+                        {
+                            get: () => config.surface_color || defaultConfig.surface_color,
+                            set: (value) => window.elementSdk.setConfig({ surface_color: value })
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => window.elementSdk.setConfig({ text_color: value })
+                        },
+                        {
+                            get: () => config.primary_color || defaultConfig.primary_color,
+                            set: (value) => window.elementSdk.setConfig({ primary_color: value })
+                        },
+                        {
+                            get: () => config.secondary_color || defaultConfig.secondary_color,
+                            set: (value) => window.elementSdk.setConfig({ secondary_color: value })
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: {
+                        get: () => config.font_family || defaultConfig.font_family,
+                        set: (value) => window.elementSdk.setConfig({ font_family: value })
+                    },
+                    fontSizeable: {
+                        get: () => config.font_size || defaultConfig.font_size,
+                        set: (value) => window.elementSdk.setConfig({ font_size: value })
+                    }
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ['welcome_title', config.welcome_title || defaultConfig.welcome_title],
+                    ['subtitle_text', config.subtitle_text || defaultConfig.subtitle_text],
+                    ['stat1_label', config.stat1_label || defaultConfig.stat1_label],
+                    ['stat2_label', config.stat2_label || defaultConfig.stat2_label],
+                    ['stat3_label', config.stat3_label || defaultConfig.stat3_label],
+                    ['stat4_label', config.stat4_label || defaultConfig.stat4_label]
+                ])
+            });
+        }
+
+        // Set current date
+        function updateCurrentDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('en-US', options);
+            document.getElementById('current-date').textContent = today;
+        }
+
+        async function loadDashboardData(){
+
+    try{
+
+        const response = await fetch("/api/dashboard-stats");
+
+        const data = await response.json();
+
+        document.getElementById("stat-1-number").textContent = data.total_patients;
+        document.getElementById("stat-2-number").textContent = data.total_reports;
+        document.getElementById("stat-3-number").textContent = data.today_reports;
+        document.getElementById("stat-4-number").textContent = data.critical_cases;
+
+    }catch(error){
+
+        console.error("Dashboard data load error:", error);
+
+    }
+
+}
+
+let currentPage = 1;
+
+async function loadReports(){
+
+    const search = document.getElementById("searchInput").value;
+    const disease = document.getElementById("diseaseFilter").value;
+
+    const response = await fetch(
+        `/api/reports?page=${currentPage}&search=${search}&disease=${disease}`
+    );
+
+    const data = await response.json();
+
+    const tbody = document.getElementById("recent-reports-tbody");
+
+    tbody.innerHTML = "";
+
+    // 🚫 No results
+    if(data.reports.length === 0){
+
+        tbody.innerHTML = `
+        <tr>
+        <td colspan="6" class="text-center py-8 text-slate-500 font-medium">
+        No results found
+        </td>
+        </tr>
+        `;
+
+        return;
+    }
+
+    // ✅ Show reports
+data.reports.forEach(report => {
+
+    tbody.innerHTML += `
+    <tr class="border-b border-slate-100 hover:bg-slate-50">
+
+    <td class="py-3 px-4">${report.name}</td>
+
+    <td class="py-3 px-4">${report.phone}</td>
+
+    <td class="py-3 px-4">${report.prediction}</td>
+
+    <td class="py-3 px-4">${report.confidence}%</td>
+
+    <td class="py-3 px-4">${report.date}</td>
+
+    <td class="py-3 px-4">
+
+    <button 
+onclick="viewReport(${report.id})"
+class="px-3 py-1 text-xs font-medium bg-lungxai-cyan/10 text-lungxai-cyan rounded-lg">
+View
+</button>
+
+    </td>
+
+    </tr>
+    `;
+});
+
+}
+
+async function openReport(id){
+
+    const modal = document.getElementById("reportModal");
+
+    modal.classList.remove("hidden");
+
+    const response = await fetch(`/api/report/${id}`);
+
+    const data = await response.json();
+
+    document.getElementById("modalContent").innerHTML = `
+    
+    <h3 class="text-lg font-bold mb-4">${data.name}</h3>
+
+    <p><b>Phone:</b> ${data.phone}</p>
+
+    <p><b>Disease:</b> ${data.prediction}</p>
+
+    <p><b>Confidence:</b> ${data.confidence}%</p>
+
+    <p class="mt-4">${data.clinical_text}</p>
+
+    <div class="mt-6 flex gap-4">
+
+    <a href="/download-report/${id}" 
+    class="bg-cyan-600 text-white px-4 py-2 rounded">
+    Download PDF
+    </a>
+
+    </div>
+    `;
+}
+function viewReport(id){
+
+    window.location.href = `/report-view/${id}`;
+
+}
+
+function searchReports(){
+
+    currentPage = 1;
+
+    loadReports();
+
+}
+function nextPage(){
+
+    currentPage++;
+
+    loadReports();
+
+}
+
+function prevPage(){
+
+    if(currentPage > 1){
+
+        currentPage--;
+
+        loadReports();
+
+    }
+
+}
+function autoSearch(){
+
+    currentPage = 1;
+
+    loadReports();
+
+}
+        // Initialize dashboard on load
+        window.addEventListener('DOMContentLoaded', function() {
+            updateCurrentDate();
+            loadDashboardData();
+            loadReports();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d6a7fcbf09a47c5',t:'MTc3MjU2MDM5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+<div id="reportModal"
+class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50">
+
+<div class="bg-white w-[80%] h-[85%] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+
+<!-- HEADER -->
+<div class="flex justify-between items-center px-6 py-4 border-b bg-gradient-to-r from-lungxai-cyan to-lungxai-blue text-white">
+
+<h2 class="text-xl font-semibold">
+Patient Report Viewer
+</h2>
+
+<button onclick="closeModal()" class="text-white text-xl">✕</button>
+
+</div>
+
+<!-- CONTENT -->
+<div id="modalContent" class="flex-1 overflow-y-auto p-8">
+
+Loading...
+
+</div>
+
+</div>
+</div>
+</body>
+</html>

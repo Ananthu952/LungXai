@@ -1,0 +1,822 @@
+  <!doctype html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LungXAI - AI-Based Lung Disease Detection</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+      * {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      html, body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: #ffffff;
+        overflow-x: hidden;
+      }
+
+      .app-wrapper {
+        width: 100%;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .shadow-medical {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .shadow-medical-lg {
+        box-shadow: 0 20px 25px rgba(0, 0, 0, 0.08), 0 10px 10px rgba(0, 0, 0, 0.04);
+      }
+
+      .transition-smooth {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .hover-scale {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .hover-scale:hover {
+        transform: scale(1.02);
+      }
+
+      .upload-zone {
+        border: 2px dashed #cbd5e1;
+        background-color: #f8fafc;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+      }
+
+      .upload-zone:hover {
+        border-color: #06b6d4;
+        background-color: #ecf8ff;
+      }
+
+      .upload-zone.drag-active {
+        border-color: #10b981;
+        background-color: #ecfdf5;
+      }
+
+      @keyframes slideInUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .slide-in {
+        animation: slideInUp 0.5s ease-out;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #e2e8f0;
+        border-top-color: #1e3a8a;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      .confidence-bar {
+        background-color: #06b6d4;
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .badge-high {
+        background-color: #fee2e2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+      }
+
+      .badge-medium {
+        background-color: #fef3c7;
+        color: #d97706;
+        border: 1px solid #fcd34d;
+      }
+
+      .badge-low {
+        background-color: #dcfce7;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+      }
+
+      .btn-primary {
+        background-color: #06b6d4;
+        color: white;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: #0891b2;
+        box-shadow: 0 10px 15px rgba(6, 182, 212, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .btn-primary:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        background-color: white;
+        color: #1e3a8a;
+        border: 1px solid #cbd5e1;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-secondary:hover {
+        background-color: #f8fafc;
+        border-color: #1e3a8a;
+      }
+
+      .btn-accent {
+        background-color: #10b981;
+        color: white;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-accent:hover:not(:disabled) {
+        background-color: #059669;
+        box-shadow: 0 10px 15px rgba(16, 185, 129, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .prob-item {
+        animation: slideInUp 0.5s ease-out;
+      }
+
+      .prob-item:nth-child(1) { animation-delay: 0.1s; }
+      .prob-item:nth-child(2) { animation-delay: 0.2s; }
+      .prob-item:nth-child(3) { animation-delay: 0.3s; }
+      .prob-item:nth-child(4) { animation-delay: 0.4s; }
+      .prob-item:nth-child(5) { animation-delay: 0.5s; }
+
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      @media (max-width: 768px) {
+        .comparison-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background-color: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 32px;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+    </style>
+    <style>body { box-sizing: border-box; }</style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  </head>
+  <body>
+    <div class="app-wrapper"><!-- Navigation Bar -->
+    <nav class="w-full bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700 shadow-lg sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+        </svg>
+        </div>
+        <div>
+        <h1 class="text-xl font-700 text-white">LungXAI</h1>
+        <p class="text-xs text-slate-400 font-500">Diagnostic Suite</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="/dashboard"
+    class="text-slate-300 hover:text-cyan-400 transition-smooth flex items-center gap-2 text-sm font-600">
+
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+  </svg>
+
+  Dashboard
+  </a>
+        <a href="/search"
+    class="text-slate-300 hover:text-cyan-400 transition-smooth flex items-center gap-2 text-sm font-600">
+
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+  </svg>
+
+  Search
+  </a>
+        <div class="relative group"><button class="flex items-center gap-3 hover:bg-slate-700 px-4 py-2 rounded-lg transition-smooth">
+          <div class="w-8 h-8 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+          </svg>
+          </div>          
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-cyan-400 transition-smooth" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg></button>
+        <div class="absolute right-0 mt-0 w-48 bg-slate-800 border border-slate-700 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-opacity duration-200"><button class="w-full text-left px-4 py-3 text-sm text-slate-300 hover:text-cyan-400 hover:bg-slate-700 transition-smooth flex items-center gap-2 border-b border-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg> Settings </button> 
+          <button class="w-full text-left px-4 py-3 text-sm text-red-400 hover:text-red-300 hover:bg-slate-700 transition-smooth flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg> Logout </button>
+        </div>
+        </div>
+      </div>
+      </div>
+    </nav><!-- Hero Section -->
+  <section class="w-full bg-white px-6 py-16 md:py-24">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-3xl mx-auto text-center">
+
+        <h2 class="text-4xl md:text-5xl font-bold text-slate-800 mb-4 leading-tight">
+          AI-Powered Lung Disease Detection
+        </h2>
+
+        <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+          Advanced clinical decision support powered by deep learning. 
+          Upload chest X-ray images for real-time analysis and comprehensive diagnostic insights.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+
+          <button class="bg-gradient-to-r from-blue-500 to-cyan-500 
+                        hover:from-blue-600 hover:to-cyan-600 
+                        text-white px-8 py-3 rounded-lg font-semibold 
+                        text-base flex items-center justify-center gap-2 
+                        transition duration-300 shadow-lg">
+            
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+
+            Get Started
+          </button>
+
+          <button class="border border-slate-300 
+                        hover:bg-slate-100 
+                        text-slate-700 px-8 py-3 
+                        rounded-lg font-semibold text-base 
+                        transition duration-300">
+            Learn More
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Main Content -->
+  <main class="flex-1 w-full px-6 py-16 bg-white">
+    <div class="max-w-5xl mx-auto">
+
+      <!-- ================= Upload Section ================= -->
+      <div class="text-center mb-16">
+
+        <h3 class="text-3xl font-bold text-cyan-600 mb-3">
+          Upload Medical Image
+        </h3>
+
+        <p class="text-slate-600 mb-8">
+          Upload a chest X-ray for AI-powered analysis
+        </p>
+
+        <input type="file" id="file-input" accept="image/*" class="hidden">
+
+        <div id="upload-zone"
+          class="upload-zone rounded-2xl p-12 max-w-2xl mx-auto mb-6">
+
+          <div id="upload-placeholder">
+            <p class="text-slate-700 font-semibold text-lg">
+              Click to upload image
+            </p>
+            <p class="text-sm text-slate-500 mt-1">
+              PNG, JPG up to 10MB
+            </p>
+          </div>
+
+          <div id="image-preview" class="hidden">
+            <img id="preview-img"
+                class="max-h-72 mx-auto rounded-xl border shadow-medical">
+
+            <p id="file-name"
+              class="text-sm text-slate-600 mt-3 font-medium"></p>
+
+            <button id="remove-btn"
+              class="mt-4 px-4 py-2 text-sm font-semibold
+                    text-slate-600 hover:text-slate-900
+                    hover:bg-slate-100 border rounded-lg transition">
+              Change Image
+            </button>
+          </div>
+
+        </div>
+
+        <button id="predict-btn" disabled
+          class="bg-gradient-to-r from-cyan-500 to-blue-600
+                hover:from-cyan-600 hover:to-blue-700
+                text-white px-10 py-3 rounded-lg font-semibold
+                transition duration-300 shadow-lg disabled:opacity-50">
+          Analyze X-Ray
+        </button>
+
+      </div>
+
+      <!-- ================= Result Section ================= -->
+      <div id="result-section" class="hidden space-y-16">
+
+        <!-- ================= FULL WIDTH ANALYSIS ================= -->
+        <div class="bg-slate-50 p-10 rounded-2xl shadow-sm">
+
+          <h2 class="text-2xl font-bold text-slate-800 mb-10 text-center">
+            Analysis Results
+          </h2>
+
+          <div class="flex flex-col md:flex-row justify-between items-center gap-10">
+
+            <!-- Detected Condition -->
+            <div class="text-center md:text-left">
+              <p class="text-sm uppercase text-slate-500 font-semibold mb-2">
+                Detected Condition
+              </p>
+
+              <h3 id="disease-class"
+                  class="text-4xl font-bold text-cyan-600">
+              </h3>
+
+              <div id="severity-badge"
+                  class="hidden mt-3 px-4 py-2 rounded-full text-sm font-semibold inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-current"></span>
+                <span>Risk</span>
+              </div>
+            </div>
+
+            <!-- Confidence -->
+            <div class="w-full md:w-1/2">
+              <div class="flex justify-between mb-3">
+                <span class="text-sm uppercase text-slate-500 font-semibold">
+                  Model Confidence
+                </span>
+                <span id="confidence-percent"
+                      class="text-2xl font-bold text-cyan-600">
+                </span>
+              </div>
+
+              <div class="w-full bg-slate-200 rounded-full h-4">
+                <div id="confidence-bar"
+                    class="h-4 confidence-bar rounded-full"
+                    style="width:0%">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ================= IMAGE COMPARISON ================= -->
+        <div id="comparison-container" class="hidden">
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="border rounded-xl overflow-hidden shadow-sm">
+              <div class="bg-slate-100 px-4 py-2 text-sm font-semibold border-b">
+                Original X-Ray
+              </div>
+              <img id="original-img" class="w-full">
+            </div>
+            <div class="border rounded-xl overflow-hidden shadow-sm">
+              <div class="bg-slate-100 px-4 py-2 text-sm font-semibold border-b">
+                AI Heatmap
+              </div>
+              <img id="heatmap-img" class="w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= PROBABILITY ================= -->
+        <div>
+          <h3 class="text-xl font-semibold text-slate-800 mb-6 text-center">
+            Probability Distribution
+          </h3>
+
+          <div id="probability-container"
+              class="space-y-4 max-w-3xl mx-auto">
+          </div>
+        </div>
+
+        <!-- ================= CLINICAL ================= -->
+        <div id="ai-description-container"
+            class="hidden max-w-4xl mx-auto">
+
+          <h3 class="text-xl font-semibold text-slate-800 mb-4 text-center">
+            Clinical Interpretation
+          </h3>
+
+          <div class="bg-slate-50 border rounded-xl p-6 shadow-sm">
+            <p id="ai-description-text"
+              class="text-slate-700 leading-relaxed whitespace-pre-line text-center">
+            </p>
+          </div>
+        </div>
+
+        <!-- ================= ACTIONS ================= -->
+        <div class="text-center space-y-6">
+
+          <button id="create-report-btn"
+            class="px-10 py-3 bg-emerald-500 hover:bg-emerald-600
+                  text-white rounded-lg font-semibold shadow transition">
+            Generate Report
+          </button>
+
+          <div>
+            <button id="report-issue-btn"
+              class="text-red-600 font-semibold hover:underline">
+              Report a Problem
+            </button>
+          </div>
+
+          <!-- Complaint Box -->
+          <div id="complaint-box" class="hidden max-w-xl mx-auto mt-6">
+            <textarea
+              placeholder="Describe the issue..."
+              class="w-full border rounded-lg p-4 text-sm focus:ring-2 focus:ring-red-400 outline-none"
+              rows="4"></textarea>
+
+            <button
+              class="mt-3 px-6 py-2 bg-red-500 hover:bg-red-600
+                    text-white rounded-lg text-sm font-semibold">
+              Submit Complaint
+            </button>
+          </div>
+
+          <!-- Hidden for JS compatibility -->
+          <button id="download-btn" class="hidden"></button>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+    <!-- Footer -->
+    <footer class="w-full bg-slate-50 border-t border-slate-200 px-6 py-8">
+      <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-slate-200">
+        <div>
+        <p class="text-sm font-600 text-slate-900">LungXAI v1.0</p>
+        <p class="text-xs text-slate-600 mt-1">Medical Research Initiative</p>
+        </div>
+        <p class="text-xs text-slate-600 text-center md:text-right">© 2026 Advanced Medical Analytics | AI-Assisted Diagnosis Tool</p>
+      </div>
+      <p class="text-xs text-slate-500 mt-4 text-center"><strong>Disclaimer:</strong> For research and clinical support purposes only. Always consult qualified medical professionals for diagnosis.</p>
+      </div>
+    </footer>
+    </div>
+
+    <div id="passwordModal"
+class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+
+<div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
+
+<h3 class="text-lg font-bold mb-4">
+Update Your Password
+</h3>
+
+<p class="text-sm text-gray-500 mb-4">
+For security reasons you must change the system generated password.
+</p>
+
+<input
+id="newPassword"
+type="password"
+placeholder="New Password"
+class="w-full border px-4 py-2 rounded-xl mb-3">
+
+<input
+id="confirmPassword"
+type="password"
+placeholder="Confirm Password"
+class="w-full border px-4 py-2 rounded-xl mb-4">
+
+<button
+onclick="updatePassword()"
+class="w-full bg-lungCyan text-white py-2 rounded-xl">
+
+Update Password
+
+</button>
+
+</div>
+
+</div>
+<!-- FORCE PASSWORD CHANGE MODAL -->
+
+<div id="passwordModal"
+class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+
+<div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
+
+<h3 class="text-lg font-bold text-gray-800 mb-4">
+Change Your Password
+</h3>
+
+<p class="text-sm text-gray-500 mb-4">
+You must change your temporary password before continuing.
+</p>
+
+<input id="newPassword"
+type="password"
+placeholder="New Password"
+class="w-full border rounded-xl px-4 py-2 mb-4">
+
+<button
+onclick="updatePassword()"
+class="w-full bg-lungCyan text-white py-2 rounded-xl">
+Update Password
+</button>
+
+</div>
+
+</div>
+    <script>
+
+      const mustChange = "{{ must_change_password }}"
+
+if(mustChange === "True"){
+document.getElementById("passwordModal").classList.remove("hidden")
+document.getElementById("passwordModal").classList.add("flex")
+}
+
+async function updatePassword(){
+
+const newPassword = document.getElementById("newPassword").value
+
+const res = await fetch("/update-first-password",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+password:newPassword
+})
+})
+
+const data = await res.json()
+
+if(data.success){
+alert("Password updated successfully")
+location.reload()
+}
+
+}    let uploadedFile = null;
+    let predictionData = null;
+
+    // DOM Elements
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+    const previewImg = document.getElementById('preview-img');
+    const fileName = document.getElementById('file-name');
+    const imagePreview = document.getElementById('image-preview');
+    const uploadPlaceholder = document.getElementById('upload-placeholder');
+    const removeBtn = document.getElementById('remove-btn');
+    const predictBtn = document.getElementById('predict-btn');
+    const resultSection = document.getElementById('result-section');
+    const diseaseClass = document.getElementById('disease-class');
+    const confidencePercent = document.getElementById('confidence-percent');
+    const confidenceBar = document.getElementById('confidence-bar');
+    const originalImg = document.getElementById('original-img');
+    const heatmapImg = document.getElementById('heatmap-img');
+    const comparisonContainer = document.getElementById('comparison-container');
+    const probContainer = document.getElementById('probability-container');
+    const createReportBtn = document.getElementById('create-report-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const severityBadge = document.getElementById('severity-badge');
+    const aiDescriptionContainer = document.getElementById('ai-description-container');
+    const aiDescriptionText = document.getElementById('ai-description-text');
+
+    // File Upload Handlers
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('drag-active');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('drag-active');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-active');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        fileInput.files = files;
+        handleFileSelection(files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        handleFileSelection(file);
+      }
+    });
+
+    function handleFileSelection(file) {
+      uploadedFile = file;
+      const reader = new FileReader();
+      
+      reader.onload = (event) => {
+        previewImg.src = event.target.result;
+        fileName.textContent = file.name;
+        uploadPlaceholder.classList.add('hidden');
+        imagePreview.classList.remove('hidden');
+        predictBtn.disabled = false;
+        resultSection.classList.add('hidden');
+      };
+      
+      reader.readAsDataURL(file);
+    }
+
+    removeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      uploadedFile = null;
+      fileInput.value = '';
+      imagePreview.classList.add('hidden');
+      uploadPlaceholder.classList.remove('hidden');
+      predictBtn.disabled = true;
+      resultSection.classList.add('hidden');
+    });
+
+    // Prediction Handler
+    predictBtn.addEventListener('click', async () => {
+      predictBtn.disabled = true;
+      const originalText = predictBtn.innerHTML;
+      predictBtn.innerHTML = '<div class="spinner"></div> <span>Analyzing...</span>';
+      aiDescriptionContainer.classList.add('hidden');
+      aiDescriptionText.textContent = '';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', uploadedFile);
+        
+        const response = await fetch('/predict', {
+          method: 'POST',
+          body: formData
+        });
+
+      if (!response.ok) {
+    const errorData = await response.json();
+    alert(errorData.detail || "Prediction failed.");
+    predictBtn.disabled = false;
+    predictBtn.innerHTML = originalText;
+    return;
+  }      
+        const result = await response.json();
+        predictionData = result;
+
+        diseaseClass.textContent = result.predicted_class;
+        confidencePercent.textContent = result.confidence + '%';
+
+        setTimeout(() => {
+          confidenceBar.style.width = result.confidence + '%';
+        }, 100);
+
+        if (result.confidence >= 80) {
+          severityBadge.className = 'badge-high px-4 py-2 rounded-full text-sm font-600 flex items-center gap-2';
+          severityBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-current"></span><span>High Risk</span>';
+        } else if (result.confidence >= 60) {
+          severityBadge.className = 'badge-medium px-4 py-2 rounded-full text-sm font-600 flex items-center gap-2';
+          severityBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-current"></span><span>Medium Risk</span>';
+        } else {
+          severityBadge.className = 'badge-low px-4 py-2 rounded-full text-sm font-600 flex items-center gap-2';
+          severityBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-current"></span><span>Low Risk</span>';
+        }
+
+        originalImg.src = previewImg.src;
+        heatmapImg.src = 'data:image/jpeg;base64,' + result.heatmap_image;
+        comparisonContainer.classList.remove('hidden');
+
+        probContainer.innerHTML = '';
+        Object.entries(result.all_probabilities).forEach(([label, value]) => {
+          const probDiv = document.createElement('div');
+          probDiv.className = 'prob-item bg-slate-50 border border-slate-200 rounded-lg p-4';
+          probDiv.innerHTML = `
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-sm font-600 text-slate-900">${label}</span>
+              <span class="text-sm font-700 text-sky-600">${value}%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden border border-slate-300">
+              <div class="h-full bg-sky-600 rounded-full transition-all duration-1000" style="width: ${value}%"></div>
+            </div>
+          `;
+          probContainer.appendChild(probDiv);
+        });
+
+        // Clinical Interpretation (robust version)
+  if (result.ai_description) {
+
+    let clinicalText = "";
+
+    // Case 1: nested analysis.analysis
+    if (
+      result.ai_description.analysis &&
+      typeof result.ai_description.analysis === "object" &&
+      result.ai_description.analysis.analysis
+    ) {
+      clinicalText = result.ai_description.analysis.analysis;
+    }
+
+    // Case 2: direct analysis string
+    else if (typeof result.ai_description.analysis === "string") {
+      clinicalText = result.ai_description.analysis;
+    }
+
+    if (clinicalText) {
+      aiDescriptionText.textContent = clinicalText;
+      aiDescriptionContainer.classList.remove('hidden');
+    }
+  }
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        localStorage.setItem('predictionData', JSON.stringify({
+          predicted_class: result.predicted_class,
+          confidence: result.confidence,
+          heatmap_image: result.heatmap_image,
+          original_image: previewImg.src,
+          all_probabilities: result.all_probabilities,
+          ai_description: result.ai_description,
+          timestamp: new Date().toISOString()
+        }));
+
+      } catch (error) {
+        console.error('Error:', error);
+      } finally {
+        predictBtn.disabled = uploadedFile ? false : true;
+        predictBtn.innerHTML = originalText;
+      }
+    });
+
+    createReportBtn.addEventListener('click', () => {
+      if (predictionData) {
+        window.location.href = '/create-report';
+      }
+    });
+    document.getElementById("report-issue-btn")
+    .addEventListener("click", function () {
+      document.getElementById("complaint-box")
+        .classList.toggle("hidden");
+  });
+
+    downloadBtn.addEventListener('click', () => {
+      if (predictionData) {
+        const dataStr = JSON.stringify(predictionData, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `lungxai-analysis-${new Date().toISOString().split('T')[0]}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+    });
+
+    predictBtn.disabled = !uploadedFile;
+  </script>
+  <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d612551a761a8fc',t:'MTc3MjQ2MjMxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+  </html>

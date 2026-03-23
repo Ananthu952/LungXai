@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LungXAI - Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        lungCyan: '#06b6d4',
+                        lungSky: '#0ea5e9',
+                        lungDark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-700 antialiased">
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 h-full fixed md:relative z-20 transition-all duration-300">
+            <div class="h-16 flex items-center px-6 border-b border-gray-100">
+                <div class="flex items-center gap-2 text-lungCyan">
+                    <i class="fa-solid fa-lungs text-2xl"></i>
+                    <span class="text-xl font-bold text-gray-800 tracking-tight">LungXAI</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1 px-3">
+                    <li>
+<a href="/admin"
+class="flex items-center gap-3 px-4 py-3 text-lungCyan bg-cyan-50 rounded-xl font-medium">
+<i class="fa-solid fa-chart-pie"></i>
+Dashboard
+</a>
+</li>
+
+<li>
+<a href="/create-user"
+class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl">
+<i class="fa-solid fa-user-plus"></i>
+Add New User
+</a>
+</li>
+
+<li>
+<a href="/feedback"
+class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl">
+<i class="fa-solid fa-chart-line"></i>
+Feedback
+</a>
+</li>
+
+<li>
+<a href="/settings"
+class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl">
+<i class="fa-solid fa-gear"></i>
+Settings
+</a>
+</li>
+                </ul>
+            </nav>
+
+            <div class="p-4 border-t border-gray-100">
+                <button onclick="logoutConfirm()"
+class="flex items-center gap-3 px-4 py-2 text-red-500 hover:bg-red-50 rounded-xl w-full text-left">
+<i class="fa-solid fa-right-from-bracket"></i>
+Logout
+</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative">
+            
+            <!-- TOP NAVBAR -->
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 z-10">
+                <div class="flex items-center gap-4">
+                    <button class="md:hidden text-gray-500 hover:text-lungCyan">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-lg font-semibold text-gray-800 hidden sm:block">Admin Dashboard</h1>
+                </div>
+
+                
+            </header>
+
+            <!-- SCROLLABLE CONTENT AREA -->
+            <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+                
+                <!-- DASHBOARD STATISTICS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Card 1 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <p class="text-sm text-gray-500 font-medium mb-1">Total Patients</p>
+                            <h3 id="total-patients" class="text-2xl font-bold text-gray-800">0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-cyan-50 flex items-center justify-center text-lungCyan">
+                            <i class="fa-solid fa-users text-xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <p class="text-sm text-gray-500 font-medium mb-1">Total Reports</p>
+                            <h3 id="total-reports" class="text-2xl font-bold text-gray-800">0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-lungSky">
+                            <i class="fa-solid fa-file-medical text-xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <p class="text-sm text-gray-500 font-medium mb-1">Today's Reports</p>
+                            <h3 id="today-reports" class="text-2xl font-bold text-gray-800">0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-purple-50 flex items-center justify-center text-purple-500">
+                            <i class="fa-regular fa-calendar text-xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition-shadow">
+                        <div>
+                            <p class="text-sm text-gray-500 font-medium mb-1">Critical Cases</p>
+                            <h3 id="critical-cases" class="text-2xl font-bold text-gray-800">0</h3>
+                        </div>
+                        <div class="h-12 w-12 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PATIENT SEARCH & FILTER -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="relative w-full md:w-1/2">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+<input id="searchInput"
+type="text"
+placeholder="Search patient by name or phone..."
+class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-lungCyan">                    </div>
+                    <div class="w-full md:w-auto">
+<select id="diseaseFilter"
+class="w-full md:w-48 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl">                           
+<option value="">All</option>
+<option value="Normal">Normal</option>
+<option value="COVID">COVID</option>
+<option value="Pneumonia">Pneumonia</option>
+<option value="Tuberculosis">Tuberculosis</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- RECENT REPORTS TABLE -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+                    <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <h2 class="text-lg font-bold text-gray-800">Recent Reports</h2>
+                        
+                        <!-- User Management Section -->
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-4 font-semibold">Patient Name</th>
+                                    <th class="px-6 py-4 font-semibold">Phone</th>
+                                    <th class="px-6 py-4 font-semibold">Disease Prediction</th>
+                                    <th class="px-6 py-4 font-semibold">Confidence</th>
+                                    <th class="px-6 py-4 font-semibold">Date</th>
+                                    <th class="px-6 py-4 font-semibold text-right">Action</th>
+                                </tr>
+                            </thead>
+<tbody id="reports-table" class="divide-y divide-gray-100 text-sm">
+</tbody>
+</table>
+
+</div>
+
+<!-- PAGINATION -->
+
+<div class="flex items-center justify-between p-6 border-t border-gray-100">
+
+
+
+<div class="flex gap-2">
+
+<button class="px-3 py-1 border rounded-lg text-gray-500 hover:bg-gray-50">
+Previous
+</button>
+
+<button class="px-3 py-1 rounded-lg bg-lungCyan text-white">
+1
+</button>
+
+<button class="px-3 py-1 border rounded-lg hover:bg-gray-50">
+2
+</button>
+
+<button class="px-3 py-1 border rounded-lg hover:bg-gray-50">
+3
+</button>
+
+<button class="px-3 py-1 border rounded-lg text-gray-500 hover:bg-gray-50">
+Next
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</main>
+
+</div>
+
+</div>
+
+
+<!-- CREATE USER MODAL -->
+
+<div id="userModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+
+<div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6 fade-in">
+
+<h3 class="text-lg font-bold text-gray-800 mb-4">
+Create New User
+</h3>
+
+<form class="space-y-4">
+
+<input type="text"
+placeholder="Full Name"
+class="w-full border rounded-xl px-4 py-2 focus:ring-2 focus:ring-lungCyan">
+
+<input type="email"
+placeholder="Email"
+class="w-full border rounded-xl px-4 py-2 focus:ring-2 focus:ring-lungCyan">
+
+<input type="text"
+placeholder="Phone"
+class="w-full border rounded-xl px-4 py-2 focus:ring-2 focus:ring-lungCyan">
+
+<input type="password"
+placeholder="Password"
+class="w-full border rounded-xl px-4 py-2 focus:ring-2 focus:ring-lungCyan">
+
+<select class="w-full border rounded-xl px-4 py-2">
+
+<option>Doctor</option>
+<option>Admin</option>
+
+</select>
+
+<div class="flex justify-end gap-3 pt-2">
+
+<button type="button"
+onclick="toggleModal()"
+class="px-4 py-2 border rounded-xl">
+Cancel
+</button>
+
+<button class="bg-lungCyan text-white px-4 py-2 rounded-xl hover:bg-cyan-600">
+Create User
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+
+<script>
+
+function toggleModal(){
+
+const modal = document.getElementById("userModal")
+
+modal.classList.toggle("hidden")
+modal.classList.toggle("flex")
+
+}
+
+
+let currentPage = 1
+
+// ============================
+// LOAD DASHBOARD STATS
+// ============================
+
+
+
+async function loadDashboardStats(){
+
+const res = await fetch("/api/dashboard-stats")
+
+const data = await res.json()
+
+document.getElementById("total-patients").innerText = data.total_patients
+document.getElementById("total-reports").innerText = data.total_reports
+document.getElementById("today-reports").innerText = data.today_reports
+document.getElementById("critical-cases").innerText = data.critical_cases
+
+}
+
+
+// ============================
+// LOAD REPORTS TABLE
+// ============================
+
+async function loadReports(){
+    try{
+
+const search = document.getElementById("searchInput").value
+const disease = document.getElementById("diseaseFilter").value
+
+const res = await fetch(
+`/api/reports?page=${currentPage}&search=${search}&disease=${disease}`
+)
+
+const data = await res.json()
+
+const table = document.getElementById("reports-table")
+
+table.innerHTML = ""
+
+
+// NO RESULTS
+
+if(data.reports.length === 0){
+
+table.innerHTML = `
+<tr>
+<td colspan="6" class="text-center py-8 text-gray-500">
+No results found
+</td>
+</tr>
+`
+
+return
+
+}
+
+
+// ADD ROWS
+
+data.reports.forEach(r => {
+
+table.innerHTML += `
+
+<tr class="hover:bg-gray-50">
+
+<td class="px-6 py-4 font-medium text-gray-800">
+${r.name}
+</td>
+
+<td class="px-6 py-4 text-gray-500">
+${r.phone}
+</td>
+
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs bg-gray-100">
+${r.prediction}
+</span>
+</td>
+
+<td class="px-6 py-4 w-48">
+
+<div class="flex items-center gap-2">
+
+<div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+
+<div class="h-full bg-lungCyan rounded-full"
+style="width:${r.confidence}%"></div>
+
+</div>
+
+<span class="text-xs font-medium text-gray-600">
+${r.confidence}%
+</span>
+
+</div>
+
+</td>
+
+<td class="px-6 py-4 text-gray-500">
+${r.date}
+</td>
+
+<td class="px-6 py-4 text-right">
+
+<a href="/report-view/${r.id}"
+class="text-lungCyan border border-lungCyan px-3 py-1.5 rounded-lg hover:bg-lungCyan hover:text-white text-xs">
+
+View Report
+
+</a>
+
+</td>
+
+</tr>
+
+`
+
+})
+
+}
+catch(err){
+
+console.error(err)
+
+document.getElementById("reports-table").innerHTML = `
+<tr>
+<td colspan="6" class="text-center py-8 text-red-500">
+Error loading reports
+</td>
+</tr>
+`
+
+}
+
+}
+
+// ============================
+// SEARCH AUTO FILTER
+// ============================
+
+document.getElementById("searchInput")
+.addEventListener("input", function(){
+
+currentPage = 1
+
+loadReports()
+
+})
+
+
+// ============================
+// DISEASE FILTER
+// ============================
+
+document.getElementById("diseaseFilter")
+.addEventListener("change", function(){
+
+currentPage = 1
+
+loadReports()
+
+})
+
+
+// ============================
+// INITIAL LOAD
+// ============================
+
+window.addEventListener("DOMContentLoaded", function(){
+
+loadDashboardStats()
+
+loadReports()
+
+}
+)
+
+function logoutConfirm(){
+
+Swal.fire({
+title: "Logout?",
+text: "You will be logged out of LungXAI",
+icon: "warning",
+showCancelButton: true,
+confirmButtonColor: "#06b6d4",
+cancelButtonColor: "#ef4444",
+confirmButtonText: "Yes, Logout"
+}).then((result) => {
+
+if(result.isConfirmed){
+
+window.location.href = "/logout"
+
+}
+
+})
+
+}
+</script>
+
+</body>
+</html>

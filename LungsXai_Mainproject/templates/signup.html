@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LungXAI - Signup</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+tailwind.config = {
+theme:{
+extend:{
+colors:{
+lungCyan:'#06b6d4'
+}
+}
+}
+}
+</script>
+
+<style>
+
+body{
+background:linear-gradient(135deg,#020617,#0f172a);
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:Inter,sans-serif;
+}
+
+.glass{
+background:rgba(15,23,42,0.7);
+backdrop-filter:blur(25px);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="glass w-full max-w-md p-8 rounded-2xl shadow-xl text-white">
+
+<div class="text-center mb-8">
+
+<div class="flex items-center justify-center gap-2 text-lungCyan mb-3">
+<i class="fa-solid fa-lungs text-2xl"></i>
+<h1 class="text-2xl font-bold">LungXAI</h1>
+</div>
+
+<p class="text-gray-400 text-sm">
+Create Doctor Account
+</p>
+
+</div>
+
+<form action="/signup" method="POST" class="space-y-5">
+
+<div>
+
+<label class="text-sm text-gray-300">Full Name</label>
+
+<input
+type="text"
+name="name"
+required
+class="w-full mt-1 px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 focus:ring-2 focus:ring-lungCyan focus:outline-none"
+placeholder="Dr. John Doe">
+
+</div>
+
+
+<div>
+
+<label class="text-sm text-gray-300">Email</label>
+
+<input
+type="email"
+name="email"
+required
+class="w-full mt-1 px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 focus:ring-2 focus:ring-lungCyan focus:outline-none"
+placeholder="doctor@email.com">
+
+</div>
+
+
+<div>
+
+<label class="text-sm text-gray-300">Phone</label>
+
+<input
+type="text"
+name="phone"
+class="w-full mt-1 px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 focus:ring-2 focus:ring-lungCyan focus:outline-none"
+placeholder="+91XXXXXXXXXX">
+
+</div>
+
+
+<div>
+
+<label class="text-sm text-gray-300">Password</label>
+
+<input
+type="password"
+name="password"
+required
+class="w-full mt-1 px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 focus:ring-2 focus:ring-lungCyan focus:outline-none"
+placeholder="Enter password">
+
+</div>
+
+
+<button
+type="submit"
+class="w-full bg-lungCyan hover:bg-cyan-600 transition py-3 rounded-xl font-semibold">
+
+Create Account
+
+</button>
+
+</form>
+
+<p class="text-center text-gray-400 text-sm mt-6">
+
+Already have an account?
+
+<a href="/login" class="text-lungCyan hover:underline">
+Login
+</a>
+
+</p>
+
+</div>
+
+</body>
+</html>

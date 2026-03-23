@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LungXAI - Settings</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+tailwind.config = {
+theme:{
+extend:{
+colors:{
+lungCyan:'#06b6d4',
+lungSky:'#0ea5e9'
+}
+}
+}
+}
+</script>
+
+</head>
+
+<body class="bg-gray-50 font-sans text-gray-700">
+
+<!-- NAVBAR (same style as dashboard) -->
+
+<header class="h-16 bg-white border-b flex items-center justify-between px-8">
+
+<div class="flex items-center gap-2 text-lungCyan">
+<i class="fa-solid fa-lungs text-2xl"></i>
+<span class="text-xl font-bold text-gray-800">LungXAI</span>
+</div>
+
+<div class="flex items-center gap-3">
+
+<span class="text-sm text-gray-600">
+Admin
+</span>
+
+<img
+src="https://ui-avatars.com/api/?name=Admin&background=06b6d4&color=fff"
+class="h-9 w-9 rounded-full">
+
+</div>
+
+</header>
+
+
+<!-- PAGE CONTENT -->
+
+<main class="min-h-[calc(100vh-64px)] flex items-center justify-center p-6">
+
+<div class="w-full max-w-lg bg-white p-8 rounded-2xl shadow-md border">
+
+<h2 class="text-2xl font-bold text-gray-800 mb-6">
+Admin Settings
+</h2>
+
+<form id="passwordForm" class="space-y-4">
+
+<!-- CURRENT PASSWORD -->
+
+<div>
+<label class="text-sm font-medium text-gray-700">
+Current Password
+</label>
+
+<input
+type="password"
+id="current_password"
+required
+class="w-full border px-4 py-2 rounded-xl mt-1 focus:ring-2 focus:ring-lungCyan">
+</div>
+
+
+<!-- NEW PASSWORD -->
+
+<div>
+<label class="text-sm font-medium text-gray-700">
+New Password
+</label>
+
+<input
+type="password"
+id="new_password"
+required
+class="w-full border px-4 py-2 rounded-xl mt-1 focus:ring-2 focus:ring-lungCyan">
+</div>
+
+
+<!-- CONFIRM PASSWORD -->
+
+<div>
+<label class="text-sm font-medium text-gray-700">
+Confirm New Password
+</label>
+
+<input
+type="password"
+id="confirm_password"
+required
+class="w-full border px-4 py-2 rounded-xl mt-1 focus:ring-2 focus:ring-lungCyan">
+</div>
+
+
+<button
+type="submit"
+class="w-full bg-lungCyan text-white py-3 rounded-xl hover:bg-cyan-600">
+
+Update Password
+
+</button>
+
+</form>
+
+</div>
+
+</main>
+
+
+<script>
+
+document.getElementById("passwordForm")
+.addEventListener("submit", async function(e){
+
+e.preventDefault()
+
+const current = document.getElementById("current_password").value
+const newPass = document.getElementById("new_password").value
+const confirm = document.getElementById("confirm_password").value
+
+
+if(newPass !== confirm){
+
+Swal.fire("Error","Passwords do not match","error")
+return
+
+}
+
+
+const formData = new FormData()
+
+formData.append("current_password", current)
+formData.append("new_password", newPass)
+
+
+const res = await fetch("/change-admin-password",{
+method:"POST",
+body:formData
+})
+
+const data = await res.json()
+
+if(data.success){
+
+Swal.fire("Success","Password updated successfully","success")
+
+}else{
+
+Swal.fire("Error",data.message,"error")
+
+}
+
+})
+
+</script>
+
+</body>
+</html>
